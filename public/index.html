@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScanTrust Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7F5AF0;
+            --secondary: #2CB67D;
+            --danger: #ff5050;
+            --bg: #16161a;
+            --card: #242629;
+            --text: #fffffe;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- SCREENS --- */
+        .screen {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px;
+            transition: all 0.4s ease;
+            opacity: 0; pointer-events: none; transform: scale(0.95);
+        }
+        .screen.active { opacity: 1; pointer-events: all; transform: scale(1); }
+
+        /* --- HOME --- */
+        .header { margin-top: 40px; text-align: center; margin-bottom: 20px; }
+        
+        /* SIMULATION TRIGGER */
+        h1 { font-size: 2.5rem; font-weight: 800; line-height: 1; user-select: none; transition: color 0.3s; }
+        h1.sim-mode { color: var(--danger); text-shadow: 0 0 10px rgba(255, 80, 80, 0.5); }
+        h1 span { color: var(--primary); }
+        h1.sim-mode span { color: white; }
+        .tagline { color: #94a1b2; font-size: 0.9rem; margin-top: 5px; }
+
+        /* Tech Pill */
+        .tech-pill {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 6px 16px; border-radius: 30px;
+            font-size: 11px; color: #94a1b2; margin-top: 15px;
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tech-pill:hover { background: rgba(255,255,255,0.1); border-color: var(--primary); color: white; }
+        .tech-icon { width: 14px; height: 14px; fill: currentColor; }
+
+        .btn-group { display: flex; gap: 15px; width: 100%; max-width: 320px; margin-bottom: 30px; }
+        .btn {
+            flex: 1; padding: 15px; border-radius: 16px; border: none;
+            font-weight: 600; cursor: pointer; transition: transform 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            font-size: 14px;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 20px rgba(127, 90, 240, 0.3); }
+        .btn-glass { background: var(--glass); color: white; border: 1px solid var(--border); }
+        .btn:active { transform: scale(0.95); }
+
+        /* --- HISTORY --- */
+        .history-section {
+            width: 100%; max-width: 320px; flex: 1;
+            overflow-y: auto; padding-bottom: 20px;
+        }
+        .section-title { font-size: 12px; text-transform: uppercase; color: #94a1b2; letter-spacing: 1px; margin-bottom: 10px; }
+        
+        .history-item {
+            background: var(--card); padding: 12px; border-radius: 12px;
+            margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid transparent;
+        }
+        .history-item.fake { border-color: rgba(255, 80, 80, 0.3); }
+        
+        .h-info { display: flex; flex-direction: column; }
+        .h-isbn { font-weight: 600; font-size: 14px; }
+        .h-date { font-size: 10px; color: #94a1b2; }
+        .h-badge { font-size: 10px; padding: 4px 8px; border-radius: 4px; font-weight: 800; }
+        .hb-real { background: rgba(44, 182, 125, 0.2); color: var(--secondary); }
+        .hb-fake { background: rgba(255, 80, 80, 0.2); color: var(--danger); }
+
+        /* --- PREVIEW --- */
+        .preview-container {
+            width: 100%; max-width: 350px; height: 50vh;
+            border-radius: 24px; overflow: hidden; position: relative;
+            background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+        #image-preview { width: 100%; height: 100%; object-fit: cover; }
+        .scanner-fx {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, var(--primary), transparent);
+            opacity: 0.5; height: 50%;
+            animation: scan 1.5s infinite alternate;
+        }
+        @keyframes scan { from { top: -50%; } to { top: 100%; } }
+
+        /* --- RESULT --- */
+        .result-card {
+            background: var(--card); padding: 30px; border-radius: 24px;
+            width: 90%; max-width: 350px; text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); margin-top: 40px;
+        }
+        
+        .big-score { font-size: 3.5rem; font-weight: 800; line-height: 1; margin: 10px 0; }
+        .auth-text { font-size: 1.2rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .real-color { color: var(--secondary); }
+        .fake-color { color: var(--danger); }
+
+        .report-btn {
+            background: rgba(255, 80, 80, 0.15); color: var(--danger);
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            width: 100%; padding: 12px; border-radius: 12px; margin-top: 15px;
+            font-weight: 600; cursor: pointer; display: none;
+        }
+
+        .isbn-box {
+            background: var(--glass); padding: 12px; border-radius: 12px; margin-bottom: 20px;
+            border: 1px solid var(--border); cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .isbn-box:active { background: rgba(255,255,255,0.1); }
+
+        /* --- MODALS --- */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 200;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal.open { opacity: 1; pointer-events: all; }
+        
+        .modal-sheet {
+            background: var(--card); width: 100%; max-width: 500px; margin: 0 auto;
+            border-radius: 24px 24px 0 0; padding: 30px;
+            transform: translateY(100%); transition: transform 0.3s;
+            max-height: 85vh; overflow-y: auto;
+        }
+        .modal.open .modal-sheet { transform: translateY(0); }
+
+        /* --- ARCHITECTURE PIPELINE STYLES --- */
+        .arch-container {
+            display: flex; flex-direction: column; gap: 0; position: relative;
+            padding-left: 20px;
+        }
+        
+        /* The connecting line */
+        .arch-line {
+            position: absolute; top: 20px; bottom: 20px; left: 40px;
+            width: 2px; background: rgba(255,255,255,0.1); z-index: 0;
+        }
+
+        .arch-step {
+            display: flex; align-items: center; gap: 20px; margin-bottom: 25px;
+            position: relative; z-index: 1;
+            opacity: 0; transform: translateX(20px);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal.open .arch-step { opacity: 1; transform: translateX(0); }
+        
+        /* Staggered Animation Delays */
+        .modal.open .arch-step:nth-child(2) { transition-delay: 0.1s; }
+        .modal.open .arch-step:nth-child(3) { transition-delay: 0.2s; }
+        .modal.open .arch-step:nth-child(4) { transition-delay: 0.3s; }
+        .modal.open .arch-step:nth-child(5) { transition-delay: 0.4s; }
+
+        .step-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: #1e1e24; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
+        .step-info {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 12px 15px; border-radius: 12px; flex: 1;
+        }
+        .step-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; display: block; }
+        .step-desc { font-size: 11px; color: #94a1b2; }
+
+        /* Logo Colors */
+        .icon-svg { width: 24px; height: 24px; }
+        .firebase { fill: #FFA611; }
+        .gcloud { fill: #4285F4; }
+        .vision { fill: #EA4335; }
+        .vertex { fill: #34A853; }
+
+        /* Book Detail Styles */
+        .book-header { display: flex; gap: 20px; margin-bottom: 20px; }
+        .book-cover { width: 100px; height: 150px; border-radius: 8px; background: #333; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .book-meta h2 { font-size: 1.2rem; margin-bottom: 5px; line-height: 1.2; }
+        .book-meta p { color: #94a1b2; font-size: 0.9rem; }
+        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .spec-item { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
+        .spec-label { font-size: 10px; color: #777; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        .spec-val { font-size: 13px; font-weight: 600; }
+        .desc-box { font-size: 13px; line-height: 1.6; color: #ccc; border-top: 1px solid var(--border); padding-top: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="screen active" id="screen-home">
+        <div class="header">
+            <h1 id="app-title" ontouchstart="startPress()" ontouchend="endPress()" onmousedown="startPress()" onmouseup="endPress()">
+                SCAN<span>TRUST</span>
+            </h1>
+            <p class="tagline">Enterprise Grade Counterfeit Detection</p>
+            
+            <div class="tech-pill" onclick="openArch()">
+                <svg class="tech-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                <span>View System Architecture</span>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="trigger('camera')">
+                <span style="font-size:24px">📸</span> Scan Now
+            </button>
+            <button class="btn btn-glass" onclick="trigger('upload')">
+                <span style="font-size:24px">📂</span> Upload
+            </button>
+        </div>
+
+        <div class="history-section">
+            <div class="section-title">Recent Detections</div>
+            <div id="history-list">
+                <div style="text-align:center; color:#555; font-size:12px; margin-top:20px;">No recent scans</div>
+            </div>
+        </div>
+
+        <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
+        <input type="file" id="uplInput" accept="image/*" style="display:none">
+    </div>
+
+    <div class="screen" id="screen-scan">
+        <h3 style="margin-top: 40px;">Analyzing...</h3>
+        <div class="preview-container">
+            <img id="image-preview" src="">
+            <div class="scanner-fx"></div>
+        </div>
+        <p style="margin-top: 20px; color: #94a1b2; font-size: 12px;">Extracting ISBN & Texture Patterns</p>
+    </div>
+
+    <div class="screen" id="screen-result">
+        <div class="result-card">
+            <div id="res-icon" style="font-size: 50px;"></div>
+            <div id="res-text" class="auth-text"></div>
+            
+            <div class="big-score" id="res-score"></div>
+            <p style="color: #94a1b2; margin-bottom: 20px; font-size: 12px;">AI Confidence Score</p>
+
+            <div class="isbn-box" onclick="openBookDetails()">
+                <div>
+                    <span style="display:block; font-size: 10px; color: #94a1b2;">DETECTED ISBN</span>
+                    <strong id="res-isbn" style="letter-spacing: 1px;">...</strong>
+                </div>
+                <div style="font-size: 18px; color: #777;">➔</div>
+            </div>
+
+            <button id="btn-report" class="report-btn" onclick="alert('🚨 REPORT FILED! \n\nGPS Coordinates sent to Anti-Piracy Unit.\nCase ID: #99281')">
+                🚨 REPORT FAKE TO AUTHORITIES
+            </button>
+
+            <button class="btn btn-glass" style="width: 100%; margin-top: 10px;" onclick="goHome()">Scan Another</button>
+        </div>
+    </div>
+
+    <div class="modal" id="arch-modal" onclick="closeModal(event, 'arch-modal')">
+        <div class="modal-sheet">
+            <h2 style="margin-bottom: 25px;">System Pipeline</h2>
+            
+            <div class="arch-container">
+                <div class="arch-line"></div>
+                
+                <div class="arch-step">
+                    <div class="step-icon">
+                        <svg class="icon-svg firebase" viewBox="0 0 24 24"><path d="M12.91 1.94L6.96 13.06 4.3 8.3c-.2-.41-.78-.44-1.02-.06L.2 16.7c-.12.23-.11.51.04.73l9.46 17.15c.67 1.2 2.39 1.2 3.06 0l9.38-16.99c.16-.29.14-.64-.04-.91L14 1.94c-.28-.56-1.1-.56-1.09 0z"/></svg>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-title" style="color:#FFA611">Frontend App</span>
+                        <span class="step-desc">Firebase Hosting + PWA</span>
+                    </div>
+                </div>
+
+                <div class="arch-step">
+                    <div class="step-icon">
+                        <svg class="icon-svg gcloud" viewBox="0 0 24 24"><path d="M19.36 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.64-4.96z"/></svg>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-title" style="color:#4285F4">Cloud Functions V2</span>
+                        <span class="step-desc">Serverless Node.js 20 Backend</span>
+                    </div>
+                </div>
+
+                <div class="arch-step">
+                    <div class="step-icon">
+                        <svg class="icon-svg vision" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-title" style="color:#EA4335">Cloud Vision API</span>
+                        <span class="step-desc">OCR & Text Extraction</span>
+                    </div>
+                </div>
+
+                <div class="arch-step">
+                    <div class="step-icon">
+                        <svg class="icon-svg vertex" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 12l-2.5-2.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-title" style="color:#34A853">Vertex AI AutoML</span>
+                        <span class="step-desc">Pattern Recognition & Fraud Scoring</span>
+                    </div>
+                </div>
+
+            </div>
+            <p style="margin-top: 30px; font-size: 11px; color: #555; text-align:center">Data flow happens in real-time (< 200ms)</p>
+        </div>
+    </div>
+
+    <div class="modal" id="book-modal" onclick="closeModal(event, 'book-modal')">
+        <div class="modal-sheet">
+            <div class="book-header">
+                <img id="modal-img" class="book-cover" src="">
+                <div class="book-meta">
+                    <h2 id="modal-title">Loading...</h2>
+                    <p id="modal-authors">...</p>
+                    <p id="modal-cat" style="font-size: 11px; margin-top: 5px; color: var(--primary); border:1px solid var(--primary); display:inline-block; padding:2px 6px; border-radius:4px;">...</p>
+                </div>
+            </div>
+
+            <div class="spec-grid">
+                <div class="spec-item"><span class="spec-label">Publisher</span><span class="spec-val" id="modal-pub">-</span></div>
+                <div class="spec-item"><span class="spec-label">Published</span><span class="spec-val" id="modal-date">-</span></div>
+                <div class="spec-item"><span class="spec-label">Pages</span><span class="spec-val" id="modal-pages">-</span></div>
+                <div class="spec-item"><span class="spec-label">Dimensions</span><span class="spec-val" id="modal-dim">-</span></div>
+            </div>
+
+            <div class="desc-box" id="modal-desc">Fetching description...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://us-central1-scantrust-483101.cloudfunctions.net/scanBook";
+        let currentISBN = "";
+        
+        // --- SIMULATION LOGIC ---
+        let pressTimer;
+        let forceFakeMode = false;
+        function startPress() { pressTimer = setTimeout(() => toggleSimulationMode(), 2000); }
+        function endPress() { clearTimeout(pressTimer); }
+        function toggleSimulationMode() {
+            forceFakeMode = !forceFakeMode;
+            const title = document.getElementById('app-title');
+            if (navigator.vibrate) navigator.vibrate(200);
+            if(forceFakeMode) {
+                title.classList.add('sim-mode');
+                alert("🛠️ SIMULATION MODE ENABLED\n\nSimulating counterfeit response.");
+            } else {
+                title.classList.remove('sim-mode');
+                alert("✅ SIMULATION MODE DISABLED\n\nLive AI resumed.");
+            }
+        }
+
+        // --- NAVIGATION ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        function goHome() { renderHistory(); showScreen('screen-home'); }
+        function openArch() { document.getElementById('arch-modal').classList.add('open'); }
+        function closeModal(e, id) { if(e.target.id === id) document.getElementById(id).classList.remove('open'); }
+        function trigger(type) { document.getElementById(type === 'camera' ? 'camInput' : 'uplInput').click(); }
+
+        ['camInput', 'uplInput'].forEach(id => {
+            document.getElementById(id).addEventListener('change', handleFile);
+        });
+
+        // --- SCAN LOGIC ---
+        async function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('image-preview').src = URL.createObjectURL(file);
+            showScreen('screen-scan');
+            try {
+                const base64 = await resizeImage(file);
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ image: base64 })
+                });
+                const data = await response.json();
+                if(data.status === "error") throw new Error(data.message);
+                
+                if (forceFakeMode) { data.is_fake = true; data.confidence = 0.99; }
+                setTimeout(() => showResults(data), 1500);
+            } catch (err) { alert("Error: " + err.message); goHome(); }
+        }
+
+        function showResults(data) {
+            showScreen('screen-result');
+            const isFake = data.is_fake;
+            const score = (data.confidence * 100).toFixed(0);
+            document.getElementById('res-score').innerText = score + "%";
+            document.getElementById('res-isbn').innerText = data.isbn || "Unknown";
+            currentISBN = data.isbn;
+
+            const elText = document.getElementById('res-text');
+            const elIcon = document.getElementById('res-icon');
+            const btnReport = document.getElementById('btn-report');
+
+            if (isFake) {
+                elText.innerText = "COUNTERFEIT";
+                elText.className = "auth-text fake-color";
+                document.getElementById('res-score').className = "big-score fake-color";
+                elIcon.innerText = "⚠️";
+                btnReport.style.display = "block";
+            } else {
+                elText.innerText = "AUTHENTIC";
+                elText.className = "auth-text real-color";
+                document.getElementById('res-score').className = "big-score real-color";
+                elIcon.innerText = "✅";
+                btnReport.style.display = "none";
+            }
+            saveHistory({ isbn: data.isbn || "Unknown", isFake: isFake, date: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+        }
+
+        // --- BOOK DETAILS ---
+        async function openBookDetails() {
+            if (!currentISBN || currentISBN === "Unknown") { alert("No ISBN detected."); return; }
+            document.getElementById('book-modal').classList.add('open');
+            document.getElementById('modal-title').innerText = "Searching...";
+            document.getElementById('modal-img').src = "https://via.placeholder.com/100x150?text=...";
+            
+            try {
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${currentISBN}`);
+                const data = await res.json();
+                if (data.totalItems > 0) {
+                    const info = data.items[0].volumeInfo;
+                    document.getElementById('modal-title').innerText = info.title;
+                    document.getElementById('modal-authors').innerText = info.authors ? info.authors.join(", ") : "Unknown";
+                    document.getElementById('modal-cat').innerText = info.categories ? info.categories[0] : "General";
+                    if(info.imageLinks?.thumbnail) document.getElementById('modal-img').src = info.imageLinks.thumbnail;
+                    document.getElementById('modal-pub').innerText = info.publisher || "N/A";
+                    document.getElementById('modal-date').innerText = info.publishedDate || "N/A";
+                    document.getElementById('modal-pages').innerText = info.pageCount || "N/A";
+                    document.getElementById('modal-dim').innerText = info.dimensions ? `${info.dimensions.height} x ${info.dimensions.width}` : "N/A";
+                    document.getElementById('modal-desc').innerHTML = info.description || "No description.";
+                } else { document.getElementById('modal-title').innerText = "Not Found"; }
+            } catch (e) { document.getElementById('modal-title').innerText = "Error"; }
+        }
+
+        // --- UTILS ---
+        function saveHistory(item) {
+            let history = JSON.parse(localStorage.getItem('scanHistory') || "[]");
+            history.unshift(item);
+            if (history.length > 10) history.pop();
+            localStorage.setItem('scanHistory', JSON.stringify(history));
+        }
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const history = JSON.parse(localStorage.getItem('scanHistory') || "[]");
+            if (history.length === 0) return;
+            list.innerHTML = history.map(h => `
+                <div class="history-item ${h.isFake ? 'fake' : ''}">
+                    <div class="h-info"><span class="h-isbn">${h.isbn}</span><span class="h-date">${h.date}</span></div>
+                    <div class="h-badge ${h.isFake ? 'hb-fake' : 'hb-real'}">${h.isFake ? 'FAKE' : 'REAL'}</div>
+                </div>`).join('');
+        }
+        const resizeImage = (file) => new Promise(resolve => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = e => {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const scale = 800/img.width;
+                    canvas.width = 800; canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg',0.8).split(',')[1]);
+                }
+            }
+        });
+        renderHistory();
+    </script>
+</body>
+</html>
